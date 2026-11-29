@@ -8,13 +8,19 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+// Set.of() does not allow null elements
+import java.util.Set;
+
+// HashSet allows null elements
+import java.util.HashSet;
+
 class DoctorRequestTest {
 
     @Test
     void shouldAcceptValidDoctorRequest() {
 
         DoctorRequest request =
-                new DoctorRequest(10L, "123456", "SP");
+                new DoctorRequest(10L, "123456", "SP", Set.of(1L));
 
         try (ValidatorFactory factory =
                      Validation.buildDefaultValidatorFactory()) {
@@ -38,7 +44,7 @@ class DoctorRequestTest {
 
         // 1. Create a request with a blank CRM
         DoctorRequest request =
-                new DoctorRequest(10L, "", "SP");
+                new DoctorRequest(10L, "", "SP", Set.of(1L));
 
         // 2. Create the validator
         try (ValidatorFactory factory =
@@ -73,7 +79,7 @@ class DoctorRequestTest {
 
         // 1. Create a request with lowercase UF
         DoctorRequest request =
-                new DoctorRequest(10L, "123456", "sp");
+                new DoctorRequest(10L, "123456", "sp", Set.of(1L));
 
         // 2. Create the validator
         try (ValidatorFactory factory =
@@ -108,7 +114,7 @@ class DoctorRequestTest {
 
         // 1. Create a request with three letters
         DoctorRequest request =
-                new DoctorRequest(10L, "123456", "SPP");
+                new DoctorRequest(10L, "123456", "SPP", Set.of(1L));
 
         // 2. Create the validator
         try (ValidatorFactory factory =
@@ -143,7 +149,7 @@ class DoctorRequestTest {
 
         // 1. Create a request without userId
         DoctorRequest request =
-                new DoctorRequest(null, "123456", "SP");
+                new DoctorRequest(null, "123456", "SP", Set.of(1L));
 
         // 2. Create the validator
         try (ValidatorFactory factory =
@@ -178,7 +184,12 @@ class DoctorRequestTest {
 
         // 1. Create a request with 21 characters in CRM
         DoctorRequest request =
-                new DoctorRequest(10L, "123456789012345678901", "SP");
+                new DoctorRequest(
+                        10L,
+                        "123456789012345678901",
+                        "SP",
+                        Set.of(1L)
+                );
 
         // 2. Create the validator
         try (ValidatorFactory factory =
@@ -197,6 +208,134 @@ class DoctorRequestTest {
                     ));
 
             // 5. Print validation messages
+            violations.forEach(violation ->
+                    System.out.println(
+                            "[DoctorRequestTest] Invalid field: "
+                                    + violation.getPropertyPath()
+                                    + " | Message: "
+                                    + violation.getMessage()
+                    )
+            );
+        }
+    }
+
+    @Test
+    void shouldRejectEmptySpecialtyIds() {
+
+        // ARRANGE
+
+        DoctorRequest request =
+                new DoctorRequest(
+                        10L,
+                        "123456",
+                        "SP",
+                        Set.of()
+                );
+
+        try (ValidatorFactory factory =
+                     Validation.buildDefaultValidatorFactory()) {
+
+            Validator validator = factory.getValidator();
+
+            // ACT
+
+            var violations = validator.validate(request);
+
+            // ASSERT
+
+            assertTrue(violations.stream()
+                    .anyMatch(violation ->
+                            violation.getPropertyPath()
+                                    .toString().equals("specialtyIds")
+                    ));
+
+            violations.forEach(violation ->
+                    System.out.println(
+                            "[DoctorRequestTest] Invalid field: "
+                                    + violation.getPropertyPath()
+                                    + " | Message: "
+                                    + violation.getMessage()
+                    )
+            );
+        }
+    }
+
+    @Test
+    void shouldRejectNullSpecialtyIds() {
+
+        // ARRANGE
+
+        DoctorRequest request =
+                new DoctorRequest(
+                        10L,
+                        "123456",
+                        "SP",
+                        null
+                );
+
+        try (ValidatorFactory factory =
+                     Validation.buildDefaultValidatorFactory()) {
+
+            Validator validator = factory.getValidator();
+
+            // ACT
+
+            var violations = validator.validate(request);
+
+            // ASSERT
+
+            assertTrue(violations.stream()
+                    .anyMatch(violation ->
+                            violation.getPropertyPath()
+                                    .toString().equals("specialtyIds")
+                    ));
+
+            violations.forEach(violation ->
+                    System.out.println(
+                            "[DoctorRequestTest] Invalid field: "
+                                    + violation.getPropertyPath()
+                                    + " | Message: "
+                                    + violation.getMessage()
+                    )
+            );
+        }
+    }
+
+    @Test
+    void shouldRejectNullElementInSpecialtyIds() {
+
+        // ARRANGE
+
+        Set<Long> specialtyIds = new HashSet<>();
+
+        specialtyIds.add(1L);
+        specialtyIds.add(null);
+
+        DoctorRequest request =
+                new DoctorRequest(
+                        10L,
+                        "123456",
+                        "SP",
+                        specialtyIds
+                );
+
+        try (ValidatorFactory factory =
+                     Validation.buildDefaultValidatorFactory()) {
+
+            Validator validator = factory.getValidator();
+
+            // ACT
+
+            var violations = validator.validate(request);
+
+            // ASSERT
+
+            assertTrue(violations.stream()
+                    .anyMatch(violation ->
+                            violation.getPropertyPath()
+                                    .toString().startsWith("specialtyIds")
+                    ));
+
             violations.forEach(violation ->
                     System.out.println(
                             "[DoctorRequestTest] Invalid field: "

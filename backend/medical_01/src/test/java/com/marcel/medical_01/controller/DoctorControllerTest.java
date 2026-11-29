@@ -26,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.marcel.medical_01.dto.doctor.DoctorUpdateRequest;
 
+import java.util.Set;
+
 class DoctorControllerTest {
 
     @Test
@@ -40,7 +42,7 @@ class DoctorControllerTest {
 
         // 2. Prepare test data
         DoctorRequest request =
-                new DoctorRequest(10L, "123456", "SP");
+                new DoctorRequest(10L, "123456", "SP", Set.of(1L));
 
         User user = new User();
         user.setId(10L);

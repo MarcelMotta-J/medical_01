@@ -1,5 +1,6 @@
 package com.marcel.medical_01.service;
 
+import com.marcel.medical_01.model.Specialty;
 import com.marcel.medical_01.repository.DoctorRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -9,6 +10,8 @@ import com.marcel.medical_01.model.Doctor;
 import java.util.Optional;
 
 import java.util.List;
+
+import java.util.Set;
 
 import com.marcel.medical_01.dto.doctor.DoctorRequest;
 import com.marcel.medical_01.model.User;
@@ -30,6 +33,12 @@ import static org.mockito.Mockito.verify;
 
 import static org.mockito.Mockito.never;
 
+import com.marcel.medical_01.repository.SpecialtyRepository;
+
+import static org.mockito.Mockito.verifyNoInteractions;
+
+import java.util.HashSet;
+
 
 class DoctorServiceTest {
 
@@ -42,8 +51,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         Doctor doctor = new Doctor();
         doctor.setId(1L);
@@ -68,8 +84,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         when(doctorRepository.findById(99L))
                 .thenReturn(Optional.empty());
@@ -89,8 +112,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         // 2. Create two doctors in memory
         Doctor doctor1 = new Doctor();
@@ -135,8 +165,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         // 2. Create a user in memory
         User user = new User();
@@ -146,7 +183,7 @@ class DoctorServiceTest {
 
         // 3. Create the request
         DoctorRequest request =
-                new DoctorRequest(10L, "123456", "SP");
+                new DoctorRequest(10L, "123456", "SP", Set.of(1L));
 
         // 4. Configure the mock
         when(userService.findById(10L))
@@ -176,12 +213,19 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         // 2. Create a request with a nonexistent user
         DoctorRequest request =
-                new DoctorRequest(99L, "123456", "SP");
+                new DoctorRequest(99L, "123456", "SP", Set.of(1L));
 
         // 3. Configure the mock
         when(userService.findById(99L))
@@ -214,8 +258,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         // 2. Create a user with PATIENT role
         User user = new User();
@@ -225,7 +276,7 @@ class DoctorServiceTest {
 
         // 3. Create a doctor registration request
         DoctorRequest request =
-                new DoctorRequest(20L, "123456", "SP");
+                new DoctorRequest(20L, "123456", "SP", Set.of(1L));
 
         // 4. Configure the mock
         when(userService.findById(20L))
@@ -261,8 +312,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         // 2. Create a user with DOCTOR role
         User user = new User();
@@ -272,11 +330,20 @@ class DoctorServiceTest {
 
         // 3. Create the request
         DoctorRequest request =
-                new DoctorRequest(10L, "123456", "SP");
+                new DoctorRequest(10L, "123456", "SP", Set.of(1L));
 
         // 4. Configure the UserService mock
         when(userService.findById(10L))
                 .thenReturn(Optional.of(user));
+
+        // 4.1. Create the specialty
+        Specialty cardiology = new Specialty();
+        cardiology.setId(1L);
+        cardiology.setName("Cardiologia");
+
+        // 4.2. Configure the SpecialtyRepository mock
+        when(specialtyRepository.findAllById(Set.of(1L)))
+                .thenReturn(List.of(cardiology));
 
         // 5. Configure the repository mock
         when(doctorRepository.save(any(Doctor.class)))
@@ -313,8 +380,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         // 2. Create a patient user
         User user = new User();
@@ -324,7 +398,7 @@ class DoctorServiceTest {
 
         // 3. Create a doctor registration request
         DoctorRequest request =
-                new DoctorRequest(20L, "123456", "SP");
+                new DoctorRequest(20L, "123456", "SP", Set.of(1L));
 
         // 4. Configure the user lookup
         when(userService.findById(20L))
@@ -362,12 +436,19 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         // 2. Create a request with a nonexistent user
         DoctorRequest request =
-                new DoctorRequest(99L, "123456", "SP");
+                new DoctorRequest(99L, "123456", "SP", Set.of(1L));
 
         // 3. Configure the mock
         when(userService.findById(99L))
@@ -403,8 +484,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         // Existing doctor
         Doctor doctor = new Doctor();
@@ -458,8 +546,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         // Doctor does not exist
         when(doctorRepository.findById(99L))
@@ -497,11 +592,15 @@ class DoctorServiceTest {
 
         DoctorRepository doctorRepository = mock(DoctorRepository.class);
         UserService userService = mock(UserService.class);
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
 
-        DoctorService doctorService = new DoctorService(
-                doctorRepository,
-                userService
-        );
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         when(doctorRepository.findById(doctorId))
                 .thenReturn(Optional.of(doctor));
@@ -523,13 +622,21 @@ class DoctorServiceTest {
 
         Long doctorId = 999L;
 
-        DoctorRepository doctorRepository = mock(DoctorRepository.class);
-        UserService userService = mock(UserService.class);
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
 
-        DoctorService doctorService = new DoctorService(
-                doctorRepository,
-                userService
-        );
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         when(doctorRepository.findById(doctorId))
                 .thenReturn(Optional.empty());
@@ -557,8 +664,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         when(doctorRepository.findById(doctorId))
                 .thenReturn(Optional.of(doctor));
@@ -581,8 +695,15 @@ class DoctorServiceTest {
         UserService userService =
                 mock(UserService.class);
 
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
         DoctorService doctorService =
-                new DoctorService(doctorRepository, userService);
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
 
         when(doctorRepository.findById(doctorId))
                 .thenReturn(Optional.empty());
@@ -594,5 +715,383 @@ class DoctorServiceTest {
 
         verify(doctorRepository, never())
                 .save(any(Doctor.class));
+    }
+
+    @Test
+    void shouldCreateDoctorWithSpecialties() {
+
+        // ARRANGE
+
+        DoctorRequest request =
+                new DoctorRequest(
+                        10L,
+                        "123456",
+                        "SP",
+                        Set.of(1L, 2L)
+                );
+
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        User user = new User();
+        user.setId(10L);
+        user.setName("Dr. Brown");
+        user.setRole(Role.DOCTOR);
+
+        when(userService.findById(10L))
+                .thenReturn(Optional.of(user));
+
+        Specialty cardiology = new Specialty();
+        cardiology.setId(1L);
+        cardiology.setName("Cardiologia");
+
+        Specialty internalMedicine = new Specialty();
+        internalMedicine.setId(2L);
+        internalMedicine.setName("Clínica Médica");
+
+        when(specialtyRepository.findAllById(Set.of(1L, 2L)))
+                .thenReturn(List.of(cardiology, internalMedicine));
+
+        when(doctorRepository.save(any(Doctor.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // ACT
+
+        Doctor result = doctorService.create(request);
+
+        // ASSERT
+
+        assertEquals(2, result.getSpecialties().size());
+
+        assertTrue(result.getSpecialties().contains(cardiology));
+
+        assertTrue(result.getSpecialties().contains(internalMedicine));
+
+        System.out.println(
+                "\n[DoctorServiceTest] Doctor created with specialties:"
+        );
+
+        System.out.println("Name: " + result.getUser().getName());
+        System.out.println("CRM: " + result.getCrm());
+        System.out.println("UF: " + result.getCrmUf());
+
+        System.out.println("Specialties:");
+
+        result.getSpecialties().forEach(
+                specialty -> System.out.println(" - " + specialty.getName())
+        );
+    }
+
+    @Test
+    void shouldRejectDoctorWhenSpecialtyDoesNotExist() {
+
+        // ARRANGE
+
+        // Create the request with an invalid specialty ID
+        DoctorRequest request =
+                new DoctorRequest(
+                        10L,
+                        "123456",
+                        "SP",
+                        Set.of(1L, 999L)
+                );
+
+        // Create mocks
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Create a user with DOCTOR role
+        User user = new User();
+        user.setId(10L);
+        user.setName("Dr. Brown");
+        user.setRole(Role.DOCTOR);
+
+        // Configure the UserService mock
+        when(userService.findById(10L))
+                .thenReturn(Optional.of(user));
+
+        // Create the existing specialty
+        Specialty cardiology = new Specialty();
+        cardiology.setId(1L);
+        cardiology.setName("Cardiologia");
+
+        // Configure the SpecialtyRepository mock
+        when(specialtyRepository.findAllById(Set.of(1L, 999L)))
+                .thenReturn(List.of(cardiology));
+
+        // ACT
+
+        IllegalArgumentException exception =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () -> doctorService.create(request)
+                );
+
+        // ASSERT
+
+        // Verify the exception message
+        assertEquals(
+                "One or more specialties not found.",
+                exception.getMessage()
+        );
+
+        // Verify that the doctor was not saved
+        verify(doctorRepository, never())
+                .save(any(Doctor.class));
+
+        // Print the expected exception
+        System.out.println(
+                "[DoctorServiceTest] Doctor not saved => "
+                        + exception.getMessage()
+        );
+    }
+
+    @Test
+    void shouldRejectDoctorWithoutSpecialties() {
+
+        // ==========================================
+        // ARRANGE - Prepare the test scenario
+        // ==========================================
+
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Create a valid user with DOCTOR role
+        User user = new User();
+        user.setId(10L);
+        user.setName("Dr. Brown");
+        user.setRole(Role.DOCTOR);
+
+        // Create a request without specialties
+        DoctorRequest request =
+                new DoctorRequest(
+                        10L,
+                        "123456",
+                        "SP",
+                        Set.of()
+                );
+
+        // Configure the mocks
+        when(userService.findById(10L))
+                .thenReturn(Optional.of(user));
+
+        // ==========================================
+        // ACT - Execute the operation under test
+        // ==========================================
+
+        IllegalArgumentException exception =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () -> doctorService.create(request)
+                );
+
+        // ==========================================
+        // ASSERT - Verify the expected behavior
+        // ==========================================
+
+        assertEquals(
+                "Doctor must have at least one specialty.",
+                exception.getMessage()
+        );
+
+        verifyNoInteractions(specialtyRepository);
+
+        verify(doctorRepository, never())
+                .save(any(Doctor.class));
+
+        // Print the result
+        System.out.println(
+                "[DoctorServiceTest] Doctor not saved => "
+                        + exception.getMessage()
+        );
+    }
+
+    @Test
+    void shouldRejectDoctorWithNullSpecialtyIds() {
+
+        // ==========================================
+        // ARRANGE - Prepare the test scenario
+        // ==========================================
+
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Create a valid user with DOCTOR role
+        User user = new User();
+        user.setId(10L);
+        user.setName("Dr. Brown");
+        user.setRole(Role.DOCTOR);
+
+        // Create a request with null specialtyIds
+        DoctorRequest request =
+                new DoctorRequest(
+                        10L,
+                        "123456",
+                        "SP",
+                        null
+                );
+
+        // Configure the UserService mock
+        when(userService.findById(10L))
+                .thenReturn(Optional.of(user));
+
+        // ==========================================
+        // ACT - Execute the operation under test
+        // ==========================================
+
+        IllegalArgumentException exception =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () -> doctorService.create(request)
+                );
+
+        // ==========================================
+        // ASSERT - Verify the expected behavior
+        // ==========================================
+
+        assertEquals(
+                "Doctor must have at least one specialty.",
+                exception.getMessage()
+        );
+
+        verify(doctorRepository, never())
+                .save(any(Doctor.class));
+
+        // Print the result
+        System.out.println(
+                "[DoctorServiceTest] Doctor not saved => "
+                        + exception.getMessage()
+        );
+    }
+
+    @Test
+    void shouldRejectDoctorWithNullElementInSpecialtyIds() {
+
+        // ==========================================
+        // ARRANGE - Prepare the test scenario
+        // ==========================================
+
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Create a valid user with DOCTOR role
+        User user = new User();
+        user.setId(10L);
+        user.setName("Dr. Brown");
+        user.setRole(Role.DOCTOR);
+
+        // Create a set containing a null element
+        Set<Long> specialtyIds = new HashSet<>();
+        specialtyIds.add(1L);
+        specialtyIds.add(null);
+
+        // Create the request
+        DoctorRequest request =
+                new DoctorRequest(
+                        10L,
+                        "123456",
+                        "SP",
+                        specialtyIds
+                );
+
+        // Configure the UserService mock
+        when(userService.findById(10L))
+                .thenReturn(Optional.of(user));
+
+        // ==========================================
+        // ACT - Execute the operation under test
+        // ==========================================
+
+        IllegalArgumentException exception =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () -> doctorService.create(request)
+                );
+
+        // ==========================================
+        // ASSERT - Verify the expected behavior
+        // ==========================================
+
+        assertEquals(
+                "Specialty IDs must not contain null values.",
+                exception.getMessage()
+        );
+
+        verifyNoInteractions(specialtyRepository);
+
+        verify(doctorRepository, never())
+                .save(any(Doctor.class));
+
+        // Print the result
+        System.out.println(
+                "[DoctorServiceTest] Doctor not saved => "
+                        + exception.getMessage()
+        );
     }
 }
