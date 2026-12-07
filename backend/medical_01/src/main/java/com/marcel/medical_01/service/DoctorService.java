@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import com.marcel.medical_01.exception.BusinessValidationException;
 
 @Service
 public class DoctorService {
@@ -39,6 +40,36 @@ public class DoctorService {
     public List<Doctor> findAll() {
 
         return doctorRepository.findAll();
+    }
+
+    // Find active doctors by partial name, ignoring case
+    public List<Doctor> findActiveDoctorsByName(String name) {
+
+        // Validate the search term
+        if (name == null || name.isBlank()) {
+            throw new BusinessValidationException(
+                    "Doctor name must not be null or blank."
+            );
+        }
+
+        // Delegate the search to the repository
+        return doctorRepository
+                .findByUser_NameContainingIgnoreCaseAndActiveTrue(name);
+    }
+
+    // Find active doctors by specialty ID
+    public List<Doctor> findActiveDoctorsBySpecialty(Long specialtyId) {
+
+        // Validate the specialty ID
+        if (specialtyId == null || specialtyId < 1) {
+            throw new BusinessValidationException(
+                    "Specialty ID must not be null or less than 1."
+            );
+        }
+
+        // Delegate the search to the repository
+        return doctorRepository
+                .findDistinctBySpecialties_IdAndActiveTrue(specialtyId);
     }
 
     public User findUserFromRequest(DoctorRequest request) {
@@ -148,5 +179,6 @@ public class DoctorService {
 
         doctorRepository.save(doctor);
     }
+
 
 }

@@ -57,6 +57,22 @@ public class DoctorController {
         return ResponseEntity.ok(responses);
     }
 
+    // Find active doctors by partial name
+    @GetMapping(value = "/search", params = "name")
+    public ResponseEntity<List<DoctorResponse>> findActiveDoctorsByName(
+            @RequestParam String name) {
+
+        // Find active doctors and convert entities to response DTOs
+        List<DoctorResponse> responses =
+                doctorService.findActiveDoctorsByName(name)
+                        .stream()
+                        .map(DoctorMapper::toResponse)
+                        .toList();
+
+        // Return HTTP 200 OK with the search results
+        return ResponseEntity.ok(responses);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<DoctorResponse> findById(
             @PathVariable Long id) {
@@ -97,5 +113,21 @@ public class DoctorController {
         doctorService.activate(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    // Find active doctors by specialty ID
+    @GetMapping(value = "/search", params = "specialtyId")
+    public ResponseEntity<List<DoctorResponse>> findActiveDoctorsBySpecialty(
+            @RequestParam Long specialtyId) {
+
+        // Find active doctors and convert entities to response DTOs
+        List<DoctorResponse> responses =
+                doctorService.findActiveDoctorsBySpecialty(specialtyId)
+                        .stream()
+                        .map(DoctorMapper::toResponse)
+                        .toList();
+
+        // Return HTTP 200 OK with the search results
+        return ResponseEntity.ok(responses);
     }
 }

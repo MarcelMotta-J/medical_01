@@ -52,4 +52,31 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.notFound().build();
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> handleIllegalArgumentException(
+            IllegalArgumentException exception) {
+
+        // Build the response body with the error message
+        Map<String, String> body = Map.of(
+                "message", exception.getMessage()
+        );
+
+        // Return HTTP 400 Bad Request
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(body);
+    }
+
+    @ExceptionHandler(BusinessValidationException.class)
+    public ResponseEntity<Map<String, String>> handleBusinessValidationException(
+            BusinessValidationException exception) {
+
+        // Build the response body with the error message
+        Map<String, String> body =
+                Map.of("message", exception.getMessage());
+
+        // Return HTTP 400 Bad Request
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
 }

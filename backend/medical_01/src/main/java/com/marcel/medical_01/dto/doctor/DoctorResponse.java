@@ -1,5 +1,8 @@
 package com.marcel.medical_01.dto.doctor;
 
+import com.marcel.medical_01.dto.specialty.SpecialtyResponse;
+import java.util.List;
+
 public record DoctorResponse(
 
         Long id,
@@ -12,7 +15,10 @@ public record DoctorResponse(
 
         String crmUf,
 
-        boolean active
+        boolean active,
+
+        List<SpecialtyResponse> specialties
 
 ) {
+
 }

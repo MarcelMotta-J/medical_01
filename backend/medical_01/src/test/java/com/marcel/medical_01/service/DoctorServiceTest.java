@@ -39,6 +39,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.util.HashSet;
 
+import com.marcel.medical_01.exception.BusinessValidationException;
+
 
 class DoctorServiceTest {
 
@@ -1093,5 +1095,655 @@ class DoctorServiceTest {
                 "[DoctorServiceTest] Doctor not saved => "
                         + exception.getMessage()
         );
+    }
+
+    @Test
+    void shouldFindActiveDoctorsByName() {
+
+        // ARRANGE
+
+        // Create the mocked dependencies
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service with mocked dependencies
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Define the search term
+        String name = "bRoWn";
+
+        // Create a user in memory
+        User user = new User();
+        user.setId(1L);
+        user.setName("Emmett Brown");
+        user.setRole(Role.DOCTOR);
+
+        // Create an active doctor in memory
+        Doctor doctor = new Doctor();
+        doctor.setId(1L);
+        doctor.setUser(user);
+        doctor.setCrm("111111");
+        doctor.setCrmUf("SP");
+        doctor.setActive(true);
+
+        // Configure the mocked repository
+        when(doctorRepository
+                .findByUser_NameContainingIgnoreCaseAndActiveTrue(name))
+                .thenReturn(List.of(doctor));
+
+        // ACT
+
+        List<Doctor> result =
+                doctorService.findActiveDoctorsByName(name);
+
+        // ASSERT
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(doctor, result.get(0));
+
+        assertEquals(
+                "Emmett Brown",
+                result.get(0).getUser().getName()
+        );
+
+        assertTrue(result.get(0).isActive());
+
+        // Verify that the repository was called correctly
+        verify(doctorRepository)
+                .findByUser_NameContainingIgnoreCaseAndActiveTrue(name);
+
+        // Verify that unrelated dependencies were not used
+        verifyNoInteractions(userService, specialtyRepository);
+
+        // Display the search results
+        System.out.println(
+                "\n[DoctorServiceTest] Search by name (mock):"
+        );
+
+        System.out.println("Search term: " + name);
+        System.out.println("Doctors found: " + result.size());
+
+        result.forEach(foundDoctor -> {
+            System.out.println("ID: " + foundDoctor.getId());
+            System.out.println("Name: " + foundDoctor.getUser().getName());
+            System.out.println("CRM: " + foundDoctor.getCrm());
+            System.out.println("UF: " + foundDoctor.getCrmUf());
+            System.out.println("Active: " + foundDoctor.isActive());
+        });
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenDoctorNameDoesNotMatch() {
+
+        // ARRANGE
+
+        // Create the mocked dependencies
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service with mocked dependencies
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Define the search term
+        String name = "McFly";
+
+        // Configure the repository to return an empty list
+        when(doctorRepository
+                .findByUser_NameContainingIgnoreCaseAndActiveTrue(name))
+                .thenReturn(List.of());
+
+        // ACT
+
+        List<Doctor> result =
+                doctorService.findActiveDoctorsByName(name);
+
+        // ASSERT
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+
+        // Verify that the repository was called correctly
+        verify(doctorRepository)
+                .findByUser_NameContainingIgnoreCaseAndActiveTrue(name);
+
+        // Verify that unrelated dependencies were not used
+        verifyNoInteractions(userService, specialtyRepository);
+
+        // Display the search results
+        System.out.println(
+                "\n[DoctorServiceTest] Search by name (mock):"
+        );
+
+        System.out.println("Search term: " + name);
+        System.out.println("Doctors found: " + result.size());
+        System.out.println("Empty list: " + result.isEmpty());
+    }
+
+    @Test
+    void shouldRejectNullDoctorName() {
+
+        // ARRANGE
+
+        // Create the mocked dependencies
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service with mocked dependencies
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Define an invalid search term
+        String name = null;
+
+        // ACT & ASSERT
+
+        BusinessValidationException exception =
+                assertThrows(
+                        BusinessValidationException.class,
+                        () -> doctorService
+                                .findActiveDoctorsByName(name)
+                );
+
+        // Verify the exception message
+        assertEquals(
+                "Doctor name must not be null or blank.",
+                exception.getMessage()
+        );
+
+        // Verify that no dependencies were used
+        verifyNoInteractions(
+                doctorRepository,
+                userService,
+                specialtyRepository
+        );
+
+        // Display the validation result
+        System.out.println(
+                "\n[DoctorServiceTest] Invalid doctor name:"
+        );
+
+        System.out.println("Search term: " + name);
+        System.out.println("Exception: " + exception.getMessage());
+    }
+
+    @Test
+    void shouldRejectEmptyDoctorName() {
+
+        // ARRANGE
+
+        // Create the mocked dependencies
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service with mocked dependencies
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Define an empty search term
+        String name = "";
+
+        // ACT & ASSERT
+
+        BusinessValidationException exception =
+                assertThrows(
+                        BusinessValidationException.class,
+                        () -> doctorService.findActiveDoctorsByName(name)
+                );
+
+        // Verify the exception message
+        assertEquals(
+                "Doctor name must not be null or blank.",
+                exception.getMessage()
+        );
+
+        // Verify that no dependencies were used
+        verifyNoInteractions(
+                doctorRepository,
+                userService,
+                specialtyRepository
+        );
+
+        // Display the validation result
+        System.out.println(
+                "\n[DoctorServiceTest] Empty doctor name:"
+        );
+
+        System.out.println("Search term: [" + name + "]");
+        System.out.println("Name length: " + name.length());
+        System.out.println("Exception: " + exception.getMessage());
+    }
+
+    @Test
+    void shouldRejectBlankDoctorName() {
+
+        // ARRANGE
+
+        // Create the mocked dependencies
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service with mocked dependencies
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Define a search term containing only whitespace
+        String name = "   ";
+
+        // ACT & ASSERT
+
+        BusinessValidationException exception =
+                assertThrows(
+                        BusinessValidationException.class,
+                        () -> doctorService.findActiveDoctorsByName(name)
+                );
+
+        // Verify the exception message
+        assertEquals(
+                "Doctor name must not be null or blank.",
+                exception.getMessage()
+        );
+
+        // Verify that no dependencies were used
+        verifyNoInteractions(
+                doctorRepository,
+                userService,
+                specialtyRepository
+        );
+
+        // Display the validation result
+        System.out.println(
+                "\n[DoctorServiceTest] Blank doctor name:"
+        );
+
+        System.out.println("Search term: [" + name + "]");
+        System.out.println("Name length: " + name.length());
+        System.out.println("isEmpty: " + name.isEmpty());
+        System.out.println("isBlank: " + name.isBlank());
+        System.out.println("Exception: " + exception.getMessage());
+    }
+
+    @Test
+    void shouldFindActiveDoctorsBySpecialty() {
+
+        // ARRANGE
+
+        // Create the mocked dependencies
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service with mocked dependencies
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Define the specialty ID
+        Long specialtyId = 1L;
+
+        // Create a specialty in memory
+        Specialty specialty = new Specialty();
+        specialty.setId(specialtyId);
+        specialty.setName("Cardiologia");
+
+        // Create a user in memory
+        User user = new User();
+        user.setId(1L);
+        user.setName("Emmett Brown");
+        user.setRole(Role.DOCTOR);
+
+        // Create an active doctor in memory
+        Doctor doctor = new Doctor();
+        doctor.setId(1L);
+        doctor.setUser(user);
+        doctor.setCrm("111111");
+        doctor.setCrmUf("SP");
+        doctor.setActive(true);
+
+        // Associate the specialty with the doctor
+        doctor.setSpecialties(
+                new HashSet<>(Set.of(specialty))
+        );
+
+        // Configure the mocked repository
+        when(doctorRepository
+                .findDistinctBySpecialties_IdAndActiveTrue(specialtyId))
+                .thenReturn(List.of(doctor));
+
+        // ACT
+
+        List<Doctor> result =
+                doctorService.findActiveDoctorsBySpecialty(specialtyId);
+
+        // ASSERT
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(doctor, result.get(0));
+        assertTrue(result.get(0).isActive());
+
+        // Verify the associated specialty
+        assertTrue(
+                result.get(0).getSpecialties().contains(specialty)
+        );
+
+        // Verify that the repository was called correctly
+        verify(doctorRepository)
+                .findDistinctBySpecialties_IdAndActiveTrue(specialtyId);
+
+        // Verify that unrelated dependencies were not used
+        verifyNoInteractions(userService, specialtyRepository);
+
+        // Display the search results
+        System.out.println(
+                "\n[DoctorServiceTest] Search by specialty (mock):"
+        );
+
+        System.out.println("Specialty ID: " + specialtyId);
+        System.out.println("Doctors found: " + result.size());
+
+        result.forEach(foundDoctor -> {
+
+            System.out.println("ID: " + foundDoctor.getId());
+            System.out.println("Name: " + foundDoctor.getUser().getName());
+            System.out.println("CRM: " + foundDoctor.getCrm());
+            System.out.println("UF: " + foundDoctor.getCrmUf());
+            System.out.println("Active: " + foundDoctor.isActive());
+
+            foundDoctor.getSpecialties().forEach(foundSpecialty ->
+                    System.out.println(
+                            "Specialty: " + foundSpecialty.getName()
+                    )
+            );
+        });
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenSpecialtyHasNoActiveDoctors() {
+
+        // ARRANGE
+
+        // Create the mocked dependencies
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service with mocked dependencies
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Define the specialty ID
+        Long specialtyId = 2L;
+
+        // Configure the repository to return an empty list
+        when(doctorRepository
+                .findDistinctBySpecialties_IdAndActiveTrue(specialtyId))
+                .thenReturn(List.of());
+
+        // ACT
+
+        List<Doctor> result =
+                doctorService.findActiveDoctorsBySpecialty(specialtyId);
+
+        // ASSERT
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+
+        // Verify that the repository was called correctly
+        verify(doctorRepository)
+                .findDistinctBySpecialties_IdAndActiveTrue(specialtyId);
+
+        // Verify that unrelated dependencies were not used
+        verifyNoInteractions(userService, specialtyRepository);
+
+        // Display the search results
+        System.out.println(
+                "\n[DoctorServiceTest] Search by specialty (mock):"
+        );
+
+        System.out.println("Specialty ID: " + specialtyId);
+        System.out.println("Doctors found: " + result.size());
+        System.out.println("Empty list: " + result.isEmpty());
+    }
+
+    @Test
+    void shouldRejectNullSpecialtyId() {
+
+        // ARRANGE
+
+        // Create the mocked dependencies
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service with mocked dependencies
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Define an invalid specialty ID
+        Long specialtyId = null;
+
+        // ACT & ASSERT
+
+        BusinessValidationException exception =
+                assertThrows(
+                        BusinessValidationException.class,
+                        () -> doctorService
+                                .findActiveDoctorsBySpecialty(specialtyId)
+                );
+
+        // Verify the exception message
+        assertEquals(
+                "Specialty ID must not be null or less than 1.",
+                exception.getMessage()
+        );
+
+        // Verify that no dependencies were used
+        verifyNoInteractions(
+                doctorRepository,
+                userService,
+                specialtyRepository
+        );
+
+        // Display the validation result
+        System.out.println(
+                "\n[DoctorServiceTest] Invalid specialty ID:"
+        );
+
+        System.out.println("Specialty ID: " + specialtyId);
+        System.out.println("Exception: " + exception.getMessage());
+    }
+
+    @Test
+    void shouldRejectZeroSpecialtyId() {
+
+        // ARRANGE
+
+        // Create the mocked dependencies
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service with mocked dependencies
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Define an invalid specialty ID
+        Long specialtyId = 0L;
+
+        // ACT & ASSERT
+
+        BusinessValidationException exception =
+                assertThrows(
+                        BusinessValidationException.class,
+                        () -> doctorService
+                                .findActiveDoctorsBySpecialty(specialtyId)
+                );
+
+        // Verify the exception message
+        assertEquals(
+                "Specialty ID must not be null or less than 1.",
+                exception.getMessage()
+        );
+
+        // Verify that no dependencies were used
+        verifyNoInteractions(
+                doctorRepository,
+                userService,
+                specialtyRepository
+        );
+
+        // Display the validation result
+        System.out.println(
+                "\n[DoctorServiceTest] Zero specialty ID:"
+        );
+
+        System.out.println("Specialty ID: " + specialtyId);
+        System.out.println("Exception: " + exception.getMessage());
+    }
+
+    @Test
+    void shouldRejectNegativeSpecialtyId() {
+
+        // ARRANGE
+
+        // Create the mocked dependencies
+        DoctorRepository doctorRepository =
+                mock(DoctorRepository.class);
+
+        UserService userService =
+                mock(UserService.class);
+
+        SpecialtyRepository specialtyRepository =
+                mock(SpecialtyRepository.class);
+
+        // Create the service with mocked dependencies
+        DoctorService doctorService =
+                new DoctorService(
+                        doctorRepository,
+                        userService,
+                        specialtyRepository
+                );
+
+        // Define a negative specialty ID
+        Long specialtyId = -1L;
+
+        // ACT & ASSERT
+
+        BusinessValidationException exception =
+                assertThrows(
+                        BusinessValidationException.class,
+                        () -> doctorService
+                                .findActiveDoctorsBySpecialty(specialtyId)
+                );
+
+        // Verify the exception message
+        assertEquals(
+                "Specialty ID must not be null or less than 1.",
+                exception.getMessage()
+        );
+
+        // Verify that no dependencies were used
+        verifyNoInteractions(
+                doctorRepository,
+                userService,
+                specialtyRepository
+        );
+
+        // Display the validation result
+        System.out.println(
+                "\n[DoctorServiceTest] Negative specialty ID:"
+        );
+
+        System.out.println("Specialty ID: " + specialtyId);
+        System.out.println("Exception: " + exception.getMessage());
     }
 }
