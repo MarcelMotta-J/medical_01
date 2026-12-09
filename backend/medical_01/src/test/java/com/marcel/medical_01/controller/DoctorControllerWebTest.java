@@ -42,6 +42,11 @@ import static org.hamcrest.Matchers.containsInAnyOrder;
 
 import com.marcel.medical_01.exception.BusinessValidationException;
 
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+
+
 class DoctorControllerWebTest {
 
     @Test
@@ -727,5 +732,357 @@ class DoctorControllerWebTest {
 
         // Verify service interaction
         verify(doctorService).findActiveDoctorsByName(name);
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenDoctorNameIsBlank() throws Exception {
+
+        // ARRANGE
+
+        // Create the service mock
+        DoctorService doctorService = mock(DoctorService.class);
+
+        // Define a search term containing only whitespace
+        String name = "   ";
+
+        // Define the expected validation message
+        String errorMessage =
+                "Doctor name must not be null or blank.";
+
+        // Simulate a business validation exception
+        when(doctorService.findActiveDoctorsByName(name))
+                .thenThrow(new BusinessValidationException(errorMessage));
+
+        // Create the controller
+        DoctorController doctorController =
+                new DoctorController(doctorService);
+
+        // Configure MockMvc with the global exception handler
+        MockMvc mockMvc = MockMvcBuilders
+                .standaloneSetup(doctorController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        // ACT
+
+        // Perform the HTTP GET request
+        mockMvc.perform(get("/api/doctors/search")
+                        .param("name", name))
+
+                // ASSERT
+
+                // Verify the HTTP status and validation message
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(errorMessage))
+
+                // Display the test results
+                .andDo(result -> {
+                    System.out.println(
+                            "\n[DoctorControllerWebTest] Blank doctor name");
+                    System.out.println("Search term: [" + name + "]");
+                    System.out.println("Length: " + name.length());
+                    System.out.println("isEmpty: " + name.isEmpty());
+                    System.out.println("isBlank: " + name.isBlank());
+                    System.out.println("HTTP Status: " +
+                            result.getResponse().getStatus());
+                    System.out.println("Response: " +
+                            result.getResponse().getContentAsString());
+                });
+
+        // Verify the service interaction
+        verify(doctorService).findActiveDoctorsByName(name);
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenSpecialtyIdIsZero() throws Exception {
+
+        // ARRANGE
+
+        // Create the service mock
+        DoctorService doctorService = mock(DoctorService.class);
+
+        // Define an invalid specialty ID
+        Long specialtyId = 0L;
+
+        // Define the expected validation message
+        String errorMessage =
+                "Specialty ID must not be null or less than 1.";
+
+        // Simulate a business validation exception
+        when(doctorService.findActiveDoctorsBySpecialty(specialtyId))
+                .thenThrow(new BusinessValidationException(errorMessage));
+
+        // Create the controller
+        DoctorController doctorController =
+                new DoctorController(doctorService);
+
+        // Configure MockMvc with the global exception handler
+        MockMvc mockMvc = MockMvcBuilders
+                .standaloneSetup(doctorController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        // ACT
+
+        // Perform the HTTP GET request
+        mockMvc.perform(get("/api/doctors/search")
+                        .param("specialtyId", specialtyId.toString()))
+
+                // ASSERT
+
+                // Verify the HTTP status and validation message
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(errorMessage))
+
+                // Display the test results
+                .andDo(result -> {
+                    System.out.println(
+                            "\n[DoctorControllerWebTest] Zero specialty ID");
+                    System.out.println("Specialty ID: " + specialtyId);
+                    System.out.println("HTTP Status: " +
+                            result.getResponse().getStatus());
+                    System.out.println("Response: " +
+                            result.getResponse().getContentAsString());
+                });
+
+        // Verify the service interaction
+        verify(doctorService)
+                .findActiveDoctorsBySpecialty(specialtyId);
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenSpecialtyIdIsNegative() throws Exception {
+
+        // ARRANGE
+
+        // Create the service mock
+        DoctorService doctorService = mock(DoctorService.class);
+
+        // Define a negative specialty ID
+        Long specialtyId = -1L;
+
+        // Define the expected validation message
+        String errorMessage =
+                "Specialty ID must not be null or less than 1.";
+
+        // Simulate a business validation exception
+        when(doctorService.findActiveDoctorsBySpecialty(specialtyId))
+                .thenThrow(new BusinessValidationException(errorMessage));
+
+        // Create the controller
+        DoctorController doctorController =
+                new DoctorController(doctorService);
+
+        // Configure MockMvc with the global exception handler
+        MockMvc mockMvc = MockMvcBuilders
+                .standaloneSetup(doctorController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        // ACT
+
+        // Perform the HTTP GET request
+        mockMvc.perform(get("/api/doctors/search")
+                        .param("specialtyId", specialtyId.toString()))
+
+                // ASSERT
+
+                // Verify the HTTP status and validation message
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(errorMessage))
+
+                // Display the test results
+                .andDo(result -> {
+                    System.out.println(
+                            "\n[DoctorControllerWebTest] Negative specialty ID");
+                    System.out.println("Specialty ID: " + specialtyId);
+                    System.out.println("HTTP Status: " +
+                            result.getResponse().getStatus());
+                    System.out.println("Response: " +
+                            result.getResponse().getContentAsString());
+                });
+
+        // Verify the service interaction
+        verify(doctorService)
+                .findActiveDoctorsBySpecialty(specialtyId);
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenSpecialtyIdIsNotNumeric() throws Exception {
+
+        // ARRANGE
+
+        // Create the service mock
+        DoctorService doctorService = mock(DoctorService.class);
+
+        // Define a non-numeric specialty ID
+        String specialtyId = "abc";
+
+        // Define the expected validation message
+        String errorMessage = "Specialty ID must be a valid number.";
+
+        // Create the controller
+        DoctorController doctorController =
+                new DoctorController(doctorService);
+
+        // Configure MockMvc with the global exception handler
+        MockMvc mockMvc = MockMvcBuilders
+                .standaloneSetup(doctorController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        // ACT
+
+        // Perform the HTTP GET request
+        mockMvc.perform(get("/api/doctors/search")
+                        .param("specialtyId", specialtyId))
+
+                // ASSERT
+
+                // Verify the HTTP status
+                .andExpect(status().isBadRequest())
+
+                // Verify the validation message
+                .andExpect(jsonPath("$.message").value(errorMessage))
+
+                // Verify the exception type
+                .andExpect(result -> assertInstanceOf(
+                        MethodArgumentTypeMismatchException.class,
+                        result.getResolvedException()))
+
+                // Display the test results
+                .andDo(result -> {
+                    System.out.println(
+                            "\n[DoctorControllerWebTest] Non-numeric specialty ID");
+
+                    System.out.println("Specialty ID: " + specialtyId);
+
+                    System.out.println("HTTP Status: " +
+                            result.getResponse().getStatus());
+
+                    System.out.println("Exception: " +
+                            result.getResolvedException()
+                                    .getClass().getSimpleName());
+
+                    System.out.println("Response: [" +
+                            result.getResponse().getContentAsString() + "]");
+                });
+
+        // Verify that the service was never called
+        verifyNoInteractions(doctorService);
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenBothSearchParametersAreProvided()
+            throws Exception {
+
+        // ARRANGE
+
+        // Create the service mock
+        DoctorService doctorService = mock(DoctorService.class);
+
+        // Define both search parameters
+        String name = "Brown";
+        Long specialtyId = 1L;
+
+        // Define the expected validation message
+        String errorMessage =
+                "Provide either name or specialty ID, not both.";
+
+        // Create the controller
+        DoctorController doctorController =
+                new DoctorController(doctorService);
+
+        // Configure MockMvc with the global exception handler
+        MockMvc mockMvc = MockMvcBuilders
+                .standaloneSetup(doctorController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        // ACT
+
+        // Perform the HTTP GET request with both search parameters
+        mockMvc.perform(get("/api/doctors/search")
+                        .param("name", name)
+                        .param("specialtyId", specialtyId.toString()))
+
+                // ASSERT
+
+                // Verify the HTTP status and validation message
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(errorMessage))
+
+                // Display the test results
+                .andDo(result -> {
+                    System.out.println(
+                            "\n[DoctorControllerWebTest] Both search parameters");
+
+                    System.out.println("Search term: " + name);
+
+                    System.out.println("Specialty ID: " + specialtyId);
+
+                    System.out.println("HTTP Status: " +
+                            result.getResponse().getStatus());
+
+                    System.out.println("Response: " +
+                            result.getResponse().getContentAsString());
+                });
+
+        // Verify that the service was never called
+        verifyNoInteractions(doctorService);
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenNoSearchParametersAreProvided()
+            throws Exception {
+
+        // ARRANGE
+
+        // Create the service mock
+        DoctorService doctorService = mock(DoctorService.class);
+
+        // Define the expected validation message
+        String errorMessage =
+                "Provide either name or specialty ID.";
+
+        // Create the controller
+        DoctorController doctorController =
+                new DoctorController(doctorService);
+
+        // Configure MockMvc with the global exception handler
+        MockMvc mockMvc = MockMvcBuilders
+                .standaloneSetup(doctorController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        // ACT
+
+        // Perform the HTTP GET request without search parameters
+        mockMvc.perform(get("/api/doctors/search"))
+
+                // ASSERT
+
+                // Verify the HTTP status
+                .andExpect(status().isBadRequest())
+
+                // Verify the validation message
+                .andExpect(jsonPath("$.message").value(errorMessage))
+
+                // Display the test results
+                .andDo(result -> {
+                    System.out.println(
+                            "\n[DoctorControllerWebTest] No search parameters");
+
+                    System.out.println("Search parameters: none");
+
+                    System.out.println("HTTP Status: " +
+                            result.getResponse().getStatus());
+
+                    System.out.println("Response: " +
+                            result.getResponse().getContentAsString());
+                });
+
+        // Verify that the service was never called
+        verifyNoInteractions(doctorService);
     }
 }

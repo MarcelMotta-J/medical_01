@@ -16,6 +16,8 @@ import java.util.List;
 
 import com.marcel.medical_01.dto.doctor.DoctorUpdateRequest;
 
+import com.marcel.medical_01.exception.BusinessValidationException;
+
 @RestController
 @RequestMapping("/api/doctors")
 public class DoctorController {
@@ -58,7 +60,8 @@ public class DoctorController {
     }
 
     // Find active doctors by partial name
-    @GetMapping(value = "/search", params = "name")
+    @GetMapping(value = "/search",
+            params = {"name", "!specialtyId"})
     public ResponseEntity<List<DoctorResponse>> findActiveDoctorsByName(
             @RequestParam String name) {
 
@@ -116,7 +119,8 @@ public class DoctorController {
     }
 
     // Find active doctors by specialty ID
-    @GetMapping(value = "/search", params = "specialtyId")
+    @GetMapping(value = "/search",
+            params = {"specialtyId", "!name"})
     public ResponseEntity<List<DoctorResponse>> findActiveDoctorsBySpecialty(
             @RequestParam Long specialtyId) {
 
@@ -129,5 +133,27 @@ public class DoctorController {
 
         // Return HTTP 200 OK with the search results
         return ResponseEntity.ok(responses);
+    }
+
+    // Reject requests containing both search parameters
+    @GetMapping(value = "/search",
+            params = {"name", "specialtyId"})
+    public ResponseEntity<List<DoctorResponse>> rejectBothSearchParameters() {
+
+        // Reject the simultaneous use of both search filters
+        throw new BusinessValidationException(
+                "Provide either name or specialty ID, not both."
+        );
+    }
+
+    // Reject requests without search parameters
+    @GetMapping(value = "/search",
+            params = {"!name", "!specialtyId"})
+    public ResponseEntity<List<DoctorResponse>> rejectMissingSearchParameters() {
+
+        // Require one of the supported search filters
+        throw new BusinessValidationException(
+                "Provide either name or specialty ID."
+        );
     }
 }
